@@ -1,841 +1,1029 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ULIS Connect · kết nối không biên giới</title>
-  <!-- GSAP & ScrollTrigger -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
-  <!-- Font Awesome (icons) -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
-  <style>
-    /* ---------- RESET & CUSTOM PROPERTIES ---------- */
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ULIS Connect - Beyond Boundaries</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- GSAP & Lenis -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/gh/studio-freight/lenis@1.0.27/bundled/lenis.min.js"></script>
 
-    :root {
-      --blue-deep: #086288;
-      --blue-mid: #4D8DBA;
-      --blue-light: #97D7FF;
-      --cream: #FFEFC4;
-      --white: #ffffff;
-      --black: #0A1A1F;
-      --font-display: 'Inter', 'Helvetica Neue', system-ui, sans-serif;
-      --font-body: 'Inter', 'Helvetica Neue', system-ui, sans-serif;
-      --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
-      --border-radius: 2rem;
-      --shadow: 0 25px 50px -12px rgba(8, 98, 136, 0.25);
-    }
+    <style>
+        /* --- CSS Variables --- */
+        :root {
+            --c-bg: #FFEFC4;       /* Primary Background (Cream) */
+            --c-dark: #086288;     /* Primary Text (Dark Blue) */
+            --c-mid: #4D8DBA;      /* Secondary Elements (Mid Blue) */
+            --c-light: #97D7FF;    /* Highlights (Light Blue) */
+            --c-white: #FFFFFF;
+            --c-pink: #FF8A8A;     /* For blush */
+            
+            --font-heading: 'Baloo 2', cursive;
+            --font-body: 'Nunito', sans-serif;
+        }
 
-    html {
-      scroll-behavior: smooth;
-    }
+        /* --- Reset & Base --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
 
-    body {
-      font-family: var(--font-body);
-      background-color: var(--cream);
-      color: var(--black);
-      line-height: 1.4;
-      overflow-x: hidden;
-      -webkit-font-smoothing: antialiased;
-    }
+        html, body {
+            width: 100%;
+            overflow-x: hidden;
+            background-color: var(--c-bg);
+            color: var(--c-dark);
+            font-family: var(--font-body);
+            cursor: none; /* Custom cursor */
+        }
 
-    /* smooth scroll via GSAP, but fallback */
-    .smooth-wrapper {
-      overflow: hidden;
-    }
+        /* Subtle Noise Overlay */
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0; left: 0; width: 100vw; height: 100vh;
+            background: url('data:image/svg+xml;utf8,%3Csvg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"%3E%3Cfilter id="noiseFilter"%3E%3CfeTurbulence type="fractalNoise" baseFrequency="0.65" numOctaves="3" stitchTiles="stitch"/%3E%3C/filter%3E%3Crect width="100%25" height="100%25" filter="url(%23noiseFilter)" opacity="0.05"/%3E%3C/svg%3E');
+            pointer-events: none;
+            z-index: 9999;
+        }
 
-    /* ---------- TYPOGRAPHY ---------- */
-    h1, h2, h3, .display {
-      font-family: var(--font-display);
-      font-weight: 700;
-      letter-spacing: -0.02em;
-      line-height: 0.95;
-      text-transform: uppercase;
-    }
+        /* Custom Cursor */
+        .cursor {
+            width: 20px; height: 20px;
+            background: var(--c-dark);
+            border-radius: 50%;
+            position: fixed;
+            top: 0; left: 0;
+            pointer-events: none;
+            z-index: 10000;
+            transform: translate(-50%, -50%);
+            transition: width 0.3s, height 0.3s, background 0.3s;
+            mix-blend-mode: difference;
+        }
+        .cursor.grow {
+            width: 70px; height: 70px;
+            background: var(--c-white);
+            mix-blend-mode: normal;
+            opacity: 0.6;
+        }
 
-    .editorial-serif {
-      font-family: 'Georgia', 'Times New Roman', serif;
-      font-weight: 400;
-      text-transform: none;
-    }
+        /* --- Typography --- */
+        h1, h2, h3, h4, .logo {
+            font-family: var(--font-heading);
+            text-transform: uppercase;
+            line-height: 1.1;
+        }
 
-    /* ---------- LAYOUT & UTILITIES ---------- */
-    .container {
-      max-width: 1440px;
-      margin: 0 auto;
-      padding: 0 2rem;
-    }
+        .huge-text {
+            font-size: clamp(4rem, 12vw, 14rem);
+            font-weight: 800; 
+            letter-spacing: -0.01em;
+            color: var(--c-dark);
+            text-shadow: 
+                -4px -4px 0 var(--c-white),  
+                 4px -4px 0 var(--c-white),
+                -4px  4px 0 var(--c-white),
+                 4px  4px 0 var(--c-white),
+                 8px  8px 0 rgba(8, 98, 136, 0.2);
+            position: relative;
+            z-index: 10;
+        }
 
-    .section {
-      position: relative;
-      padding: 8rem 0;
-    }
+        .section-title {
+            font-size: clamp(3rem, 8vw, 7rem);
+            font-weight: 800;
+            color: var(--c-dark);
+            margin-bottom: 2rem;
+            text-align: center;
+        }
 
-    .grid-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 4rem;
-      align-items: center;
-    }
+        p {
+            font-size: clamp(1.1rem, 1.5vw, 1.4rem);
+            line-height: 1.6;
+            font-weight: 600;
+            color: var(--c-dark);
+        }
 
-    /* ---------- LOGO & SVG ELEMENTS ---------- */
-    .logo-svg {
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-    }
+        /* --- Layout & Navigation --- */
+        nav {
+            position: fixed;
+            top: 0; left: 0; width: 100%;
+            padding: 1.5rem 4rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 100;
+            background: rgba(255, 239, 196, 0.8);
+            backdrop-filter: blur(10px);
+            border-bottom: 2px solid rgba(8, 98, 136, 0.1);
+        }
 
-    .logo-icon {
-      width: 3rem;
-      height: 3rem;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: var(--blue-deep);
-      border-radius: 1rem;
-      color: var(--cream);
-      font-weight: 800;
-      font-size: 1.4rem;
-      transition: transform 0.3s var(--ease-out-expo);
-    }
+        .logo {
+            font-size: 1.8rem;
+            color: var(--c-dark);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            text-decoration: none;
+            font-weight: 700;
+        }
 
-    .logo-text {
-      font-weight: 700;
-      font-size: 1.6rem;
-      letter-spacing: -0.02em;
-      color: var(--blue-deep);
-    }
+        .logo-img {
+            height: 50px;
+            width: 50px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid var(--c-dark);
+            background: var(--c-white);
+        }
 
-    .logo-text span {
-      color: var(--blue-mid);
-      font-weight: 300;
-    }
+        .nav-links {
+            display: flex;
+            gap: 2.5rem;
+        }
 
-    /* ---------- HEADER / NAV ---------- */
-    .header {
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100%;
-      padding: 1.5rem 2rem;
-      z-index: 100;
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      background: rgba(255, 239, 196, 0.65);
-      border-bottom: 1px solid rgba(8, 98, 136, 0.1);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      transition: background 0.3s;
-    }
+        .nav-links a {
+            text-decoration: none;
+            color: var(--c-dark);
+            font-weight: 700;
+            font-family: var(--font-heading);
+            font-size: 1.2rem;
+            transition: color 0.3s;
+        }
+        .nav-links a:hover { color: var(--c-mid); }
 
-    .nav {
-      display: flex;
-      gap: 2.5rem;
-      font-weight: 500;
-      color: var(--blue-deep);
-    }
+        .btn-signin {
+            background: var(--c-dark);
+            color: var(--c-bg);
+            padding: 0.6rem 2rem;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 700;
+            font-family: var(--font-heading);
+            font-size: 1.1rem;
+            transition: transform 0.3s, background 0.3s;
+            border: 2px solid var(--c-dark);
+        }
+        .btn-signin:hover { 
+            transform: scale(1.05); 
+            background: var(--c-mid);
+            border-color: var(--c-mid);
+        }
 
-    .nav a {
-      text-decoration: none;
-      color: inherit;
-      font-size: 0.95rem;
-      letter-spacing: 0.02em;
-      position: relative;
-      padding-bottom: 0.25rem;
-    }
+        /* --- Hero Section --- */
+        #hero {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+        }
 
-    .nav a::after {
-      content: '';
-      position: absolute;
-      bottom: 0;
-      left: 0;
-      width: 0%;
-      height: 2px;
-      background: var(--blue-mid);
-      transition: width 0.3s var(--ease-out-expo);
-    }
+        .hero-text-wrapper {
+            text-align: center;
+            z-index: 2;
+            position: relative;
+        }
+        
+        .hero-text-wrapper span {
+            display: block;
+        }
 
-    .nav a:hover::after {
-      width: 100%;
-    }
+        .hero-text-wrapper span:nth-child(2) {
+            color: var(--c-light);
+        }
 
-    .sign-in-btn {
-      background: var(--blue-deep);
-      color: var(--cream);
-      border: none;
-      padding: 0.7rem 1.8rem;
-      border-radius: 3rem;
-      font-weight: 600;
-      font-size: 0.9rem;
-      cursor: pointer;
-      transition: all 0.3s var(--ease-out-expo);
-      box-shadow: 0 8px 16px -8px rgba(8, 98, 136, 0.4);
-      letter-spacing: 0.02em;
-    }
+        .hero-subtext {
+            margin-top: 2rem;
+            text-align: center;
+            font-size: 1.3rem;
+            max-width: 600px;
+            z-index: 10;
+            background: var(--c-bg);
+            padding: 10px 25px;
+            border-radius: 20px;
+            border: 2px solid var(--c-dark);
+            font-weight: 800;
+        }
 
-    .sign-in-btn:hover {
-      background: var(--blue-mid);
-      transform: scale(1.02);
-      box-shadow: 0 12px 24px -8px rgba(8, 98, 136, 0.5);
-    }
+        /* Background Shapes */
+        .blob {
+            position: absolute;
+            border-radius: 40% 60% 70% 30% / 40% 50% 60% 50%;
+            background: linear-gradient(135deg, var(--c-light), var(--c-mid));
+            box-shadow: inset -10px -10px 20px rgba(0,0,0,0.1);
+            animation: morph 8s ease-in-out infinite;
+            z-index: 0;
+            opacity: 0.6;
+        }
 
-    /* ---------- HERO SECTION ---------- */
-    .hero {
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      position: relative;
-      overflow: hidden;
-      padding-top: 6rem;
-    }
+        @keyframes morph {
+            0%, 100% { border-radius: 40% 60% 70% 30% / 40% 50% 60% 50%; }
+            50% { border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%; }
+        }
 
-    .hero-bg-shape {
-      position: absolute;
-      top: -20%;
-      right: -10%;
-      width: 70vw;
-      height: 70vw;
-      background: radial-gradient(circle, var(--blue-light) 0%, rgba(151, 215, 255, 0) 70%);
-      border-radius: 50%;
-      z-index: 0;
-      opacity: 0.6;
-      pointer-events: none;
-    }
+        .blob-1 { width: 400px; height: 400px; top: 10%; left: -5%; }
+        .blob-2 { width: 300px; height: 300px; bottom: 10%; right: -5%; background: linear-gradient(135deg, var(--c-dark), var(--c-mid)); }
 
-    .hero-bg-shape-2 {
-      position: absolute;
-      bottom: -20%;
-      left: -10%;
-      width: 50vw;
-      height: 50vw;
-      background: radial-gradient(circle, var(--blue-mid) 0%, rgba(77, 141, 186, 0) 70%);
-      border-radius: 50%;
-      z-index: 0;
-      opacity: 0.25;
-      pointer-events: none;
-    }
+        /* --- About Section --- */
+        #about {
+            padding: 8rem 4rem;
+            position: relative;
+            background: var(--c-bg);
+            z-index: 10;
+        }
 
-    .hero-content {
-      position: relative;
-      z-index: 2;
-      width: 100%;
-    }
+        .about-container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
 
-    .hero-slogan {
-      font-size: clamp(4rem, 12vw, 9rem);
-      line-height: 0.85;
-      color: var(--blue-deep);
-      margin-bottom: 2rem;
-      letter-spacing: -0.04em;
-    }
+        .sticker-card {
+            background: var(--c-white);
+            border: 4px solid var(--c-dark);
+            border-radius: 30px;
+            padding: 4rem;
+            margin-bottom: 4rem;
+            box-shadow: 10px 10px 0 var(--c-mid);
+            position: relative;
+            transition: transform 0.3s;
+        }
+        
+        .sticker-card:hover {
+            transform: translate(-5px, -5px);
+            box-shadow: 15px 15px 0 var(--c-dark);
+        }
 
-    .hero-slogan .highlight {
-      color: var(--blue-mid);
-      display: inline-block;
-      transform: rotate(-2deg);
-    }
+        .sticker-card h3 {
+            font-size: clamp(2rem, 4vw, 3.5rem);
+            color: var(--c-dark);
+            margin-bottom: 1.5rem;
+            font-weight: 800;
+        }
 
-    .hero-sub {
-      display: flex;
-      align-items: center;
-      gap: 2rem;
-      flex-wrap: wrap;
-      margin-top: 2rem;
-    }
+        .sticker-card:nth-child(even) {
+            background: var(--c-light);
+            transform: rotate(1deg);
+        }
+        .sticker-card:nth-child(odd) {
+            transform: rotate(-1deg);
+        }
 
-    .hero-sub p {
-      font-size: 1.3rem;
-      max-width: 500px;
-      color: var(--blue-deep);
-      font-weight: 400;
-      line-height: 1.5;
-      opacity: 0.9;
-    }
+        /* --- SỬA LẠI LAYOUT SWIPE CARDS --- */
+        .swipe-cards-container {
+            position: relative;
+            height: 550px;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-top: 6rem;
+            perspective: 1000px;
+        }
 
-    .hero-connect-icons {
-      display: flex;
-      gap: 1.5rem;
-      align-items: center;
-      color: var(--blue-mid);
-      font-size: 2rem;
-    }
+        .swipe-card {
+            position: absolute;
+            width: 320px; 
+            height: 460px;
+            background: var(--c-white);
+            border-radius: 40px;
+            padding: 2rem;
+            box-shadow: 0 20px 50px rgba(8, 98, 136, 0.15);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+            border: 4px solid var(--c-dark);
+            transition: all 0.5s cubic-bezier(0.25, 1, 0.5, 1);
+            text-align: center;
+            cursor: pointer; /* Thêm con trỏ chuột để biết có thể bấm */
+        }
 
-    .hero-connect-icons i {
-      transition: transform 0.3s var(--ease-out-expo);
-    }
+        /* Các class vị trí mới cho thẻ */
+        .swipe-card.is-left {
+            transform: translateX(-105%) rotate(-6deg) scale(0.9);
+            z-index: 1;
+            background: var(--c-light);
+            opacity: 0.8;
+        }
+        
+        .swipe-card.is-center { 
+            transform: translateY(-20px) scale(1.1); 
+            z-index: 3; 
+            opacity: 1;
+            box-shadow: 0 30px 60px rgba(8, 98, 136, 0.25);
+        }
+        
+        .swipe-card.is-right { 
+            transform: translateX(105%) rotate(6deg) scale(0.9); 
+            z-index: 2;
+            background: var(--c-white); 
+            opacity: 0.8;
+        }
 
-    .hero-connect-icons i:hover {
-      transform: scale(1.15) rotate(5deg);
-      color: var(--blue-deep);
-    }
+        /* Hiệu ứng hover nhẹ để biết thẻ có thể tương tác */
+        .swipe-card.is-left:hover, .swipe-card.is-right:hover {
+            opacity: 1;
+            transform: translateX(-105%) rotate(-4deg) scale(0.95);
+        }
+        .swipe-card.is-right:hover {
+            transform: translateX(105%) rotate(4deg) scale(0.95);
+        }
 
-    .vector-connection {
-      position: absolute;
-      right: 2rem;
-      bottom: 10%;
-      width: 320px;
-      height: 320px;
-      z-index: 1;
-      opacity: 0.9;
-      pointer-events: none;
-    }
+        .swipe-card h4 {
+            font-size: 2rem;
+            color: var(--c-dark);
+            margin-bottom: 0.5rem;
+            width: 100%;
+            font-weight: 800;
+        }
 
-    /* ---------- ABOUT SECTION ---------- */
-    .about {
-      background: var(--white);
-      border-radius: 4rem 4rem 0 0;
-      margin-top: -2rem;
-      position: relative;
-      z-index: 10;
-    }
+        .swipe-card p {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--c-dark);
+        }
 
-    .about h2 {
-      font-size: clamp(3rem, 6vw, 5rem);
-      color: var(--blue-deep);
-      margin-bottom: 3rem;
-    }
+        .owl-illustration {
+            width: 180px;
+            height: 180px;
+            margin: 0 auto;
+            transition: transform 0.3s ease;
+        }
 
-    .about-text {
-      font-size: 1.2rem;
-      line-height: 1.6;
-      color: #1a3a44;
-      max-width: 800px;
-      margin-bottom: 2rem;
-    }
+        .swipe-card.is-center:hover .owl-illustration {
+            transform: translateY(-5px) scale(1.05);
+        }
 
-    .about-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 3rem;
-      margin: 4rem 0;
-    }
+        /* Overview Reveal Items */
+        .overview-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 3rem;
+            margin-top: 4rem;
+        }
 
-    .about-card {
-      background: var(--cream);
-      padding: 2.5rem;
-      border-radius: 2rem;
-      box-shadow: var(--shadow);
-      transition: transform 0.4s var(--ease-out-expo);
-    }
+        .overview-item {
+            background: var(--c-white);
+            padding: 2.5rem;
+            border-radius: 30px;
+            border: 3px solid var(--c-dark);
+            opacity: 0;
+            transform: translateY(30px);
+            box-shadow: 6px 6px 0 var(--c-light);
+        }
 
-    .about-card:hover {
-      transform: translateY(-8px);
-    }
+        .overview-item h4 {
+            font-size: 1.6rem;
+            color: var(--c-dark);
+            margin-bottom: 1rem;
+            text-transform: none;
+            font-weight: 700;
+        }
 
-    .about-card h3 {
-      font-size: 2rem;
-      color: var(--blue-deep);
-      margin-bottom: 1.5rem;
-      text-transform: none;
-      font-weight: 600;
-    }
+        .overview-item p {
+            font-size: 1.1rem;
+        }
 
-    .about-card p, .about-card li {
-      font-size: 1.1rem;
-      line-height: 1.5;
-      color: #1e3b46;
-    }
+        /* --- Testimonials Section --- */
+        #testimonials {
+            background: var(--c-dark);
+            color: var(--c-bg);
+            padding: 8rem 0;
+            overflow: hidden;
+            position: relative;
+        }
 
-    .about-card ul {
-      list-style: none;
-      margin-top: 1rem;
-    }
+        .testi-header {
+            padding: 0 4rem;
+            margin-bottom: 6rem;
+        }
 
-    .about-card li {
-      margin-bottom: 0.75rem;
-      display: flex;
-      align-items: flex-start;
-      gap: 0.75rem;
-    }
+        .testi-header h2 {
+            font-size: clamp(4rem, 10vw, 10rem);
+            color: var(--c-bg);
+            text-align: center;
+            font-weight: 800;
+        }
 
-    .about-card li i {
-      color: var(--blue-mid);
-      font-size: 1.2rem;
-      margin-top: 0.2rem;
-    }
+        .testi-scroll-wrapper {
+            display: flex;
+            gap: 4rem;
+            padding: 0 4rem;
+            width: max-content;
+        }
 
-    .tagline-badge {
-      display: inline-block;
-      background: var(--blue-light);
-      padding: 0.6rem 1.5rem;
-      border-radius: 3rem;
-      font-weight: 600;
-      color: var(--blue-deep);
-      margin-bottom: 2rem;
-      letter-spacing: 0.04em;
-      font-size: 0.9rem;
-    }
+        .testi-card {
+            width: 650px;
+            background: var(--c-bg);
+            border-radius: 40px;
+            padding: 4rem;
+            color: var(--c-dark);
+            display: flex;
+            gap: 3rem;
+            align-items: center;
+            transform: rotate(-2deg);
+            box-shadow: 15px 15px 0 rgba(0,0,0,0.2);
+            border: 4px solid var(--c-dark);
+        }
 
-    /* ---------- TESTIMONIAL / CLIENT RESPONSE ---------- */
-    .testimonials {
-      background: var(--blue-deep);
-      color: var(--cream);
-      padding: 8rem 0;
-      position: relative;
-      overflow: hidden;
-    }
+        .testi-card:nth-child(even) {
+            transform: rotate(2deg);
+            background: var(--c-light);
+        }
 
-    .testimonials h2 {
-      font-size: clamp(4rem, 10vw, 8rem);
-      color: var(--cream);
-      text-align: center;
-      margin-bottom: 4rem;
-      opacity: 0.9;
-    }
+        .testi-img {
+            width: 180px; height: 220px;
+            border-radius: 30px;
+            background: var(--c-mid);
+            object-fit: cover;
+            border: 3px solid var(--c-dark);
+        }
 
-    .testimonial-slider {
-      display: flex;
-      flex-direction: column;
-      gap: 4rem;
-      max-width: 1000px;
-      margin: 0 auto;
-    }
+        .testi-content {
+            flex: 1;
+        }
 
-    .testimonial-item {
-      display: flex;
-      align-items: center;
-      gap: 3rem;
-      background: rgba(255, 239, 196, 0.1);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      padding: 2.5rem 3rem;
-      border-radius: 4rem 1rem 4rem 1rem;
-      border: 1px solid rgba(255, 239, 196, 0.2);
-      opacity: 0;
-      transform: translateY(30px);
-      transition: opacity 0.6s var(--ease-out-expo), transform 0.6s var(--ease-out-expo);
-    }
+        .stars {
+            color: #FF5E5E;
+            font-size: 1.8rem;
+            margin-bottom: 1rem;
+            letter-spacing: 2px;
+        }
 
-    .testimonial-item.visible {
-      opacity: 1;
-      transform: translateY(0);
-    }
+        .testi-content p {
+            color: var(--c-dark);
+            font-size: 1.2rem;
+            margin-bottom: 1.5rem;
+            font-style: italic;
+            font-weight: 700;
+        }
 
-    .testimonial-avatar {
-      width: 100px;
-      height: 100px;
-      border-radius: 50%;
-      background: var(--blue-light);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 2.5rem;
-      color: var(--blue-deep);
-      flex-shrink: 0;
-      border: 3px solid var(--cream);
-    }
+        .testi-content h5 {
+            font-family: var(--font-heading);
+            font-weight: 700;
+            font-size: 1.4rem;
+        }
 
-    .testimonial-content p {
-      font-size: 1.6rem;
-      line-height: 1.4;
-      font-weight: 400;
-      margin-bottom: 1rem;
-      color: var(--cream);
-    }
+        /* --- Contact Section --- */
+        #contact {
+            padding: 10rem 4rem;
+            background: var(--c-bg);
+            text-align: center;
+        }
 
-    .testimonial-content .author {
-      font-weight: 600;
-      color: var(--blue-light);
-      letter-spacing: 0.02em;
-    }
+        .contact-info {
+            display: flex;
+            justify-content: center;
+            gap: 4rem;
+            flex-wrap: wrap;
+            margin-top: 3rem;
+            margin-bottom: 5rem;
+        }
 
-    /* ---------- CONTACT ---------- */
-    .contact {
-      background: var(--cream);
-      padding-bottom: 8rem;
-    }
+        .contact-item {
+            background: var(--c-white);
+            border: 3px solid var(--c-dark);
+            border-radius: 30px;
+            padding: 2rem 3rem;
+            font-size: 1.2rem;
+            font-weight: 800;
+            color: var(--c-dark);
+            box-shadow: 6px 6px 0 var(--c-mid);
+            transition: transform 0.3s;
+        }
 
-    .contact h2 {
-      font-size: clamp(3rem, 6vw, 5rem);
-      color: var(--blue-deep);
-      margin-bottom: 3rem;
-    }
+        .contact-item:hover {
+            transform: translateY(-5px);
+        }
 
-    .contact-info {
-      display: flex;
-      flex-direction: column;
-      gap: 2rem;
-      margin-top: 2rem;
-    }
+        .contact-item span {
+            display: block;
+            font-family: var(--font-heading);
+            font-size: 1.1rem;
+            color: var(--c-mid);
+            text-transform: uppercase;
+            margin-bottom: 0.5rem;
+            font-weight: 700;
+        }
 
-    .contact-item {
-      display: flex;
-      align-items: center;
-      gap: 1.5rem;
-      font-size: 1.4rem;
-      color: var(--blue-deep);
-      padding: 1rem 2rem;
-      background: rgba(255, 255, 255, 0.6);
-      border-radius: 4rem;
-      width: fit-content;
-      backdrop-filter: blur(5px);
-      transition: transform 0.3s, background 0.3s;
-    }
+        /* CSS cho Form Liên Hệ */
+        .contact-form-container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: var(--c-white);
+            border: 4px solid var(--c-dark);
+            border-radius: 40px;
+            padding: 4rem;
+            box-shadow: 10px 10px 0 var(--c-light);
+            text-align: left;
+        }
 
-    .contact-item:hover {
-      transform: translateX(8px);
-      background: var(--white);
-    }
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
 
-    .contact-item i {
-      font-size: 1.8rem;
-      color: var(--blue-mid);
-      width: 2rem;
-      text-align: center;
-    }
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+        }
 
-    /* ---------- FOOTER ---------- */
-    .footer {
-      padding: 2rem 0;
-      text-align: center;
-      background: var(--blue-deep);
-      color: var(--blue-light);
-      font-size: 0.9rem;
-    }
+        .form-group label {
+            display: block;
+            font-family: var(--font-heading);
+            font-weight: 700;
+            font-size: 1.2rem;
+            color: var(--c-dark);
+            margin-bottom: 0.5rem;
+        }
 
-    /* ---------- RESPONSIVE ---------- */
-    @media (max-width: 900px) {
-      .grid-2 {
-        grid-template-columns: 1fr;
-        gap: 2rem;
-      }
-      .about-grid {
-        grid-template-columns: 1fr;
-      }
-      .vector-connection {
-        display: none;
-      }
-      .testimonial-item {
-        flex-direction: column;
-        text-align: center;
-        padding: 2rem;
-      }
-      .hero-slogan {
-        font-size: clamp(3rem, 15vw, 6rem);
-      }
-      .nav {
-        display: none;
-      }
-      .header {
-        justify-content: space-between;
-      }
-      .contact-item {
-        font-size: 1.1rem;
-        padding: 1rem 1.5rem;
-      }
-    }
+        .form-group input, 
+        .form-group textarea {
+            width: 100%;
+            padding: 1rem 1.5rem;
+            border: 3px solid var(--c-dark);
+            border-radius: 20px;
+            font-family: var(--font-body);
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--c-dark);
+            background: var(--c-bg);
+            outline: none;
+            transition: all 0.3s;
+        }
 
-    @media (max-width: 600px) {
-      .container {
-        padding: 0 1.2rem;
-      }
-      .section {
-        padding: 4rem 0;
-      }
-      .about, .testimonials {
-        border-radius: 2rem 2rem 0 0;
-      }
-      .sign-in-btn {
-        padding: 0.5rem 1.2rem;
-        font-size: 0.8rem;
-      }
-    }
+        .form-group input:focus, 
+        .form-group textarea:focus {
+            background: var(--c-white);
+            box-shadow: 4px 4px 0 var(--c-mid);
+            transform: translate(-2px, -2px);
+        }
 
-    /* scroll reveal helper */
-    .reveal {
-      opacity: 0;
-      transform: translateY(40px);
-    }
-  </style>
+        .form-group textarea {
+            resize: vertical;
+            min-height: 150px;
+        }
+
+        .btn-submit {
+            background: var(--c-dark);
+            color: var(--c-bg);
+            padding: 1rem 3rem;
+            border-radius: 50px;
+            font-family: var(--font-heading);
+            font-size: 1.3rem;
+            font-weight: 700;
+            border: 3px solid var(--c-dark);
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-block;
+            margin-top: 1rem;
+        }
+
+        .btn-submit:hover {
+            background: var(--c-mid);
+            border-color: var(--c-mid);
+            transform: scale(1.05);
+        }
+
+        /* --- Responsive --- */
+        @media (max-width: 1000px) {
+            .swipe-card { width: 280px; height: 420px; padding: 1.5rem; }
+            .swipe-card.is-left { transform: translateX(-70%) rotate(-6deg) scale(0.9); }
+            .swipe-card.is-right { transform: translateX(70%) rotate(6deg) scale(0.9); }
+            .swipe-card.is-left:hover { transform: translateX(-75%) rotate(-4deg) scale(0.95); }
+            .swipe-card.is-right:hover { transform: translateX(75%) rotate(4deg) scale(0.95); }
+            .owl-illustration { width: 140px; height: 140px; }
+        }
+
+        @media (max-width: 768px) {
+            nav { padding: 1rem 1.5rem; }
+            .nav-links { display: none; }
+            #about, #contact { padding: 6rem 1.5rem; }
+            .sticker-card { padding: 2rem; }
+            .overview-grid { grid-template-columns: 1fr; }
+            
+            /* Mobile xếp chồng thẻ lên nhau */
+            .swipe-cards-container { height: 480px; }
+            .swipe-card { width: 300px; height: 400px; padding: 2rem; }
+            
+            /* Trên mobile chuyển tất cả về xếp chồng, thẻ center nằm trên cùng */
+            .swipe-card.is-left { transform: translateY(40px) rotate(-4deg) scale(0.9); z-index: 1;}
+            .swipe-card.is-center { transform: translateY(0) scale(1); z-index: 3; }
+            .swipe-card.is-right { transform: translateY(40px) rotate(4deg) scale(0.9); z-index: 2; }
+            
+            .swipe-card.is-left:hover, .swipe-card.is-right:hover {
+                transform: translateY(40px) scale(0.9);
+            }
+            
+            .testi-card { width: 85vw; flex-direction: column; padding: 2.5rem; text-align: center; gap: 1.5rem; }
+            .testi-img { width: 120px; height: 120px; border-radius: 50%; }
+            .testi-header { padding: 0 1.5rem; margin-bottom: 3rem;}
+            .testi-scroll-wrapper { padding: 0 1.5rem; gap: 2rem; }
+            .huge-text { text-shadow: -2px -2px 0 var(--c-white), 2px -2px 0 var(--c-white), -2px 2px 0 var(--c-white), 2px 2px 0 var(--c-white); }
+            
+            /* Mobile form */
+            .form-row { grid-template-columns: 1fr; }
+            .contact-form-container { padding: 2rem; }
+        }
+    </style>
 </head>
 <body>
 
-  <!-- HEADER -->
-  <header class="header">
-    <div class="logo-svg">
-      <div class="logo-icon">U</div>
-      <div class="logo-text">ULIS <span>Connect</span></div>
-    </div>
-    <nav class="nav">
-      <a href="#home">Trang chủ</a>
-      <a href="#about">Giới thiệu</a>
-      <a href="#testimonials">Phản hồi</a>
-      <a href="#contact">Liên hệ</a>
+    <!-- Custom Cursor -->
+    <div class="cursor"></div>
+
+    <!-- Navigation -->
+    <nav>
+        <a href="#" class="logo">
+            <img src="https://images.unsplash.com/photo-1579733071960-130756ef2e1d?ixlib=rb-4.0.3&auto=format&fit=crop&w=150&q=80" alt="ULIS Connect Logo" class="logo-img">
+            ULIS Connect
+        </a>
+        <div class="nav-links">
+            <a href="#hero">Trang chủ</a>
+            <a href="#about">Giới thiệu</a>
+            <a href="#testimonials">Phản hồi</a>
+            <a href="#contact">Liên hệ</a>
+        </div>
+        <a href="#" class="btn-signin">Đăng nhập</a>
     </nav>
-    <button class="sign-in-btn"><i class="fas fa-arrow-right-to-bracket" style="margin-right: 6px;"></i>Đăng nhập</button>
-  </header>
 
-  <!-- MAIN SECTIONS -->
-  <main>
-    <!-- HOME (Hero) -->
-    <section id="home" class="hero">
-      <div class="hero-bg-shape"></div>
-      <div class="hero-bg-shape-2"></div>
-      <div class="container hero-content">
-        <h1 class="hero-slogan">
-          <span class="highlight">Connect</span><br>
-          beyond<br>
-          boundaries.
-        </h1>
-        <div class="hero-sub">
-          <p>Kết nối bạn bè ULIS, mở rộng vòng tròn, học ngoại ngữ trong đời sống thực.</p>
-          <div class="hero-connect-icons">
-            <i class="fas fa-handshake"></i>
-            <i class="fas fa-globe"></i>
-            <i class="fas fa-comment-dots"></i>
-          </div>
-        </div>
-      </div>
+    <main>
+        <!-- 1. Trang chủ (Hero) -->
+        <section id="hero">
+            <!-- Background Elements -->
+            <div class="blob blob-1"></div>
+            <div class="blob blob-2"></div>
 
-      <!-- Vector connection illustration (abstract) -->
-      <svg class="vector-connection" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <circle cx="100" cy="100" r="80" stroke="#086288" stroke-width="2" stroke-dasharray="8 8" />
-        <circle cx="100" cy="100" r="50" stroke="#4D8DBA" stroke-width="3" />
-        <circle cx="100" cy="100" r="20" fill="#97D7FF" />
-        <path d="M100 20 L100 180 M20 100 L180 100" stroke="#086288" stroke-width="1.5" stroke-dasharray="4 6" />
-        <circle cx="40" cy="40" r="8" fill="#FFEFC4" stroke="#086288" stroke-width="2" />
-        <circle cx="160" cy="40" r="8" fill="#FFEFC4" stroke="#086288" stroke-width="2" />
-        <circle cx="40" cy="160" r="8" fill="#FFEFC4" stroke="#086288" stroke-width="2" />
-        <circle cx="160" cy="160" r="8" fill="#FFEFC4" stroke="#086288" stroke-width="2" />
-      </svg>
-    </section>
-
-    <!-- ABOUT US (Giới thiệu) -->
-    <section id="about" class="section about">
-      <div class="container">
-        <span class="tagline-badge"><i class="fas fa-users"></i> về chúng tôi</span>
-        <h2 class="reveal">Giới thiệu dự án</h2>
-        <div class="grid-2">
-          <div class="reveal">
-            <p class="about-text">
-              Bạn muốn luyện ngoại ngữ mỗi ngày nhưng ngại bắt chuyện? Bạn cần tìm đồng đội cùng chí hướng học tập, săn học bổng hay kết bạn với sinh viên quốc tế ngay tại trường? ULIS Connect chính là cầu nối dành cho bạn. Chỉ mất vài phút khảo sát để được vào đúng Hub, hệ thống sẽ giúp bạn tìm thấy những người bạn ULIS cùng tần số một cách nhanh chóng, minh bạch và đáng tin cậy.
-            </p>
-            <p class="about-text">
-              Hơn cả một trang web kết nối, ULIS Connect mong muốn đồng hành cùng bạn biến việc học thành trải nghiệm sống động, mở rộng vòng tròn quan hệ và tự tin khẳng định bản thân trước khi bước ra thị trường lao động.
-            </p>
-          </div>
-          <div class="reveal">
-            <p class="about-text">
-              ULIS Connect là không gian giao lưu trực tuyến giúp sinh viên ULIS kết nối và tương tác với những người bạn có chung sở thích, mục tiêu học tập và định hướng tương lai. Điền mini-survey 1 phút, vào đúng Hub của bạn và kết nối ngay với người đang online!
-            </p>
-            <p class="about-text" style="margin-top: 1rem; font-style: italic; color: var(--blue-mid);">
-              Lấy cảm hứng từ cách kết nối quen thuộc của Tinder: quẹt để làm quen bạn mới, và lướt qua khi chưa phù hợp. Khác với ứng dụng hẹn hò, ULIS Connect dành riêng cho việc tìm bạn đồng hành trong học tập và giao lưu, nơi mọi người đều là sinh viên ULIS đã được xác thực.
-            </p>
-          </div>
-        </div>
-
-        <div class="about-grid">
-          <div class="about-card reveal">
-            <h3>Chúng tôi muốn thay đổi điều gì?</h3>
-            <p>Học ngoại ngữ không chỉ dừng ở lớp học và bài tập trên giảng đường. ULIS Connect ra đời để biến việc học thành quá trình thực hành, tương tác và trải nghiệm thực tế.</p>
-            <ul>
-              <li><i class="fas fa-check-circle"></i> Tìm bạn đồng hành có cùng sở thích, mục tiêu học tập hoặc nhu cầu trao đổi ngôn ngữ.</li>
-              <li><i class="fas fa-check-circle"></i> Chủ động tạo ra cơ hội giao tiếp và học tập ngoài phạm vi lớp học.</li>
-              <li><i class="fas fa-check-circle"></i> Rèn ngoại ngữ và kỹ năng mềm trong môi trường thực tế.</li>
-            </ul>
-          </div>
-          <div class="about-card reveal">
-            <h3>ULIS Connect dành cho ai?</h3>
-            <ul>
-              <li><i class="fas fa-user-graduate"></i> Muốn có thêm môi trường thực hành ngoại ngữ.</li>
-              <li><i class="fas fa-user-graduate"></i> Gặp khó khăn khi tìm bạn đồng hành học tập.</li>
-              <li><i class="fas fa-user-graduate"></i> Mong có thêm cơ hội giao lưu với bạn bè quốc tế.</li>
-              <li><i class="fas fa-user-graduate"></i> Muốn mở rộng các mối quan hệ trong trường và cảm thấy gắn kết hơn với cộng đồng ULIS.</li>
-            </ul>
-          </div>
-        </div>
-
-        <div class="about-card reveal" style="margin-top: 2rem;">
-          <h3>Lợi ích nổi bật</h3>
-          <p>Bạn nhận được gì khi sử dụng ULIS Connect?</p>
-          <ul>
-            <li><i class="fas fa-star"></i> Sinh viên có nhiều cơ hội dùng ngoại ngữ trong đời sống thực, nâng cao khả năng giao tiếp và kỹ năng mềm.</li>
-            <li><i class="fas fa-star"></i> Mạng lưới quan hệ của sinh viên rộng mở hơn.</li>
-            <li><i class="fas fa-star"></i> Sinh viên chủ động và tự tin hơn khi tham gia hoạt động xã hội và bước vào thị trường lao động.</li>
-            <li><i class="fas fa-star"></i> Về lâu dài, ULIS Connect hướng tới một cộng đồng sinh viên ULIS năng động, cởi mở, biết hỗ trợ lẫn nhau trong học tập, giao lưu và phát triển bản thân.</li>
-          </ul>
-        </div>
-      </div>
-    </section>
-
-    <!-- CLIENT RESPONSE (Phản hồi khách hàng) -->
-    <section id="testimonials" class="testimonials">
-      <div class="container">
-        <h2 class="reveal">Phản hồi<br>khách hàng</h2>
-        <div class="testimonial-slider">
-          <div class="testimonial-item">
-            <div class="testimonial-avatar"><i class="fas fa-user-circle"></i></div>
-            <div class="testimonial-content">
-              <p>“Cảm ơn ULIS Connect đã giúp chúng mình tìm được nhau!”</p>
-              <div class="author">Minh Anh & Hoàng Nam · ULIS K47</div>
+            <div class="hero-text-wrapper">
+                <span class="huge-text" id="word1">CONNECT</span>
+                <span class="huge-text" id="word2">BEYOND</span>
+                <span class="huge-text" id="word3">BOUNDARIES.</span>
             </div>
-          </div>
-          <div class="testimonial-item">
-            <div class="testimonial-avatar"><i class="fas fa-user-circle"></i></div>
-            <div class="testimonial-content">
-              <p>“Nhờ ULIS Connect, mình đã tìm được partner luyện nói tiếng Anh mỗi ngày.”</p>
-              <div class="author">Thu Hà · ULIS K48</div>
+            
+            <div class="hero-subtext">
+                <p>Kết nối bạn bè ULIS, mở rộng vòng tròn, học ngoại ngữ trong đời sống thực.</p>
             </div>
-          </div>
-          <div class="testimonial-item">
-            <div class="testimonial-avatar"><i class="fas fa-user-circle"></i></div>
-            <div class="testimonial-content">
-              <p>“Môi trường kết nối an toàn, minh bạch. Mình đã mở rộng được rất nhiều mối quan hệ.”</p>
-              <div class="author">Quốc Bảo · ULIS K46</div>
+        </section>
+
+        <!-- 2. Giới thiệu (About) -->
+        <section id="about">
+            <div class="about-container">
+                
+                <!-- Page 1 -->
+                <div class="sticker-card">
+                    <h3>Giới thiệu dự án</h3>
+                    <p>Bạn muốn luyện ngoại ngữ mỗi ngày nhưng ngại bắt chuyện? Bạn cần tìm đồng đội cùng chí hướng học tập, săn học bổng hay kết bạn với sinh viên quốc tế ngay tại trường? ULIS Connect chính là cầu nối dành cho bạn. Chỉ mất vài phút khảo sát để được vào đúng Hub, hệ thống sẽ giúp bạn tìm thấy những người bạn ULIS cùng tần số một cách nhanh chóng, minh bạch và đáng tin cậy.</p>
+                </div>
+
+                <!-- Page 2: Swipe Cards -->
+                <div class="sticker-card">
+                    <h3>Hơn cả một trang web kết nối</h3>
+                    <p>ULIS Connect mong muốn đồng hành cùng bạn biến việc học thành trải nghiệm sống động, mở rộng vòng tròn quan hệ và tự tin khẳng định bản thân. Lấy cảm hứng từ cách kết nối quen thuộc: quẹt để làm quen bạn mới, và lướt qua khi chưa phù hợp.</p>
+                    
+                    <div class="swipe-cards-container" id="swipeCards">
+                        <!-- Card 1: Language -->
+                        <div class="swipe-card is-left" onclick="swapCard(this)">
+                            <h4>Language<br>Exchange</h4>
+                            <svg class="owl-illustration" viewBox="0 0 200 200">
+                                <ellipse cx="100" cy="120" rx="65" ry="70" fill="#086288" />
+                                <ellipse cx="100" cy="135" rx="45" ry="50" fill="#97D7FF" />
+                                <circle cx="70" cy="100" r="28" fill="#FFFFFF" />
+                                <circle cx="130" cy="100" r="28" fill="#FFFFFF" />
+                                <circle cx="75" cy="105" r="14" fill="#000000" />
+                                <circle cx="125" cy="105" r="14" fill="#000000" />
+                                <circle cx="80" cy="100" r="5" fill="#FFFFFF" />
+                                <circle cx="130" cy="100" r="5" fill="#FFFFFF" />
+                                <ellipse cx="45" cy="120" rx="12" ry="8" fill="#FF8A8A" opacity="0.6" />
+                                <ellipse cx="155" cy="120" rx="12" ry="8" fill="#FF8A8A" opacity="0.6" />
+                                <polygon points="100,115 90,130 110,130" fill="#FFC107" />
+                                <path d="M 60 140 Q 80 160 100 145" stroke="#086288" stroke-width="15" stroke-linecap="round" fill="none"/>
+                                <path d="M 140 140 Q 120 160 100 145" stroke="#086288" stroke-width="15" stroke-linecap="round" fill="none"/>
+                                <rect x="70" y="140" width="60" height="40" rx="5" fill="#FFEFC4" stroke="#086288" stroke-width="4"/>
+                                <text x="85" y="165" font-family="Arial" font-weight="bold" font-size="14" fill="#086288">A B C</text>
+                                <text x="150" y="80" font-family="Arial" font-weight="bold" font-size="20" fill="#4D8DBA">あ</text>
+                                <text x="30" y="70" font-family="Arial" font-weight="bold" font-size="20" fill="#4D8DBA">A</text>
+                            </svg>
+                            <p>Tìm bạn đồng hành trao đổi ngôn ngữ (Anh, Nhật, Hàn, Trung...).</p>
+                        </div>
+
+                        <!-- Card 2: Study Buddy -->
+                        <div class="swipe-card is-center" onclick="swapCard(this)">
+                            <h4>Study<br>Buddy</h4>
+                            <svg class="owl-illustration" viewBox="0 0 200 200">
+                                <ellipse cx="100" cy="120" rx="65" ry="70" fill="#086288" />
+                                <ellipse cx="100" cy="135" rx="45" ry="50" fill="#FFEFC4" />
+                                <circle cx="70" cy="100" r="30" fill="#FFFFFF" />
+                                <circle cx="130" cy="100" r="30" fill="#FFFFFF" />
+                                <circle cx="75" cy="105" r="14" fill="#000000" />
+                                <circle cx="125" cy="105" r="14" fill="#000000" />
+                                <circle cx="80" cy="100" r="5" fill="#FFFFFF" />
+                                <circle cx="130" cy="100" r="5" fill="#FFFFFF" />
+                                <circle cx="70" cy="100" r="32" fill="none" stroke="#000000" stroke-width="4" />
+                                <circle cx="130" cy="100" r="32" fill="none" stroke="#000000" stroke-width="4" />
+                                <line x1="102" y1="100" x2="98" y2="100" stroke="#000000" stroke-width="4" />
+                                <ellipse cx="45" cy="125" rx="10" ry="6" fill="#FF8A8A" opacity="0.6" />
+                                <ellipse cx="155" cy="125" rx="10" ry="6" fill="#FF8A8A" opacity="0.6" />
+                                <polygon points="100,115 90,130 110,130" fill="#FFC107" />
+                                <rect x="140" y="50" width="10" height="60" fill="#FFC107" transform="rotate(45 140 50)"/>
+                                <polygon points="155,105 160,120 165,105" fill="#086288" transform="rotate(45 155 105)"/>
+                                <text x="20" y="80" font-family="Arial" font-weight="bold" font-size="24" fill="#4D8DBA">∑</text>
+                                <text x="160" y="140" font-family="Arial" font-weight="bold" font-size="24" fill="#4D8DBA">π</text>
+                            </svg>
+                            <p>Cùng nhau săn học bổng, ôn thi IELTS, JLPT, HSK.</p>
+                        </div>
+
+                        <!-- Card 3: Make Friends -->
+                        <div class="swipe-card is-right" onclick="swapCard(this)">
+                            <h4>Make<br>Friends</h4>
+                            <svg class="owl-illustration" viewBox="0 0 200 200">
+                                <ellipse cx="100" cy="120" rx="65" ry="70" fill="#086288" />
+                                <ellipse cx="100" cy="135" rx="45" ry="50" fill="#97D7FF" />
+                                <circle cx="70" cy="100" r="28" fill="#FFFFFF" />
+                                <circle cx="130" cy="100" r="28" fill="#FFFFFF" />
+                                <path d="M 55 105 Q 70 90 85 105" stroke="#000000" stroke-width="6" stroke-linecap="round" fill="none"/>
+                                <path d="M 115 105 Q 130 90 145 105" stroke="#000000" stroke-width="6" stroke-linecap="round" fill="none"/>
+                                <ellipse cx="45" cy="120" rx="12" ry="8" fill="#FF8A8A" opacity="0.6" />
+                                <ellipse cx="155" cy="120" rx="12" ry="8" fill="#FF8A8A" opacity="0.6" />
+                                <path d="M 90 120 Q 100 130 110 120" stroke="#FFC107" stroke-width="5" stroke-linecap="round" fill="none"/>
+                                <path d="M 160 100 Q 180 80 170 60" stroke="#086288" stroke-width="15" stroke-linecap="round" fill="none"/>
+                                <path d="M 170 45 A 10 10 0 0 0 160 35 A 10 10 0 0 0 150 45 Q 150 55 160 65 Q 170 55 170 45 Z" fill="#FF5E5E" />
+                                <path d="M 30 50 L 35 60 L 45 65 L 35 70 L 30 80 L 25 70 L 15 65 L 25 60 Z" fill="#FFEFC4" />
+                            </svg>
+                            <p>Kết nối với sinh viên quốc tế ngay tại trường ULIS.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Page 3: Overview -->
+                <div class="sticker-card" style="background: transparent; border: none; box-shadow: none; padding: 0;">
+                    <h3 style="text-align: center; font-size: 4rem; margin-bottom: 4rem; text-shadow: 2px 2px 0 var(--c-white);">Tổng quan</h3>
+                    
+                    <div class="overview-grid">
+                        <div class="overview-item">
+                            <h4>Chúng tôi muốn thay đổi điều gì?</h4>
+                            <p>Học ngoại ngữ không chỉ dừng ở lớp học và bài tập trên giảng đường. ULIS Connect ra đời để biến việc học thành quá trình thực hành, tương tác và trải nghiệm thực tế.</p>
+                        </div>
+
+                        <div class="overview-item">
+                            <h4>Qua nền tảng, bạn có thể:</h4>
+                            <p>Tìm bạn đồng hành có cùng sở thích, mục tiêu học tập hoặc nhu cầu trao đổi ngôn ngữ. Chủ động tạo ra cơ hội giao tiếp và học tập ngoài phạm vi lớp học. Rèn ngoại ngữ và kỹ năng mềm trong môi trường thực tế.</p>
+                        </div>
+
+                        <div class="overview-item">
+                            <h4>ULIS Connect dành cho ai?</h4>
+                            <p>Dành cho mọi sinh viên ULIS, đặc biệt là những bạn muốn có thêm môi trường thực hành ngoại ngữ, gặp khó khăn khi tìm bạn đồng hành, mong có thêm cơ hội giao lưu với bạn bè quốc tế và muốn mở rộng các mối quan hệ trong trường.</p>
+                        </div>
+
+                        <div class="overview-item">
+                            <h4>Lợi ích nổi bật</h4>
+                            <p>Sinh viên có nhiều cơ hội dùng ngoại ngữ trong đời sống thực, nâng cao khả năng giao tiếp và kỹ năng mềm. Mạng lưới quan hệ rộng mở hơn. Sinh viên chủ động và tự tin hơn khi tham gia hoạt động xã hội và bước vào thị trường lao động.</p>
+                        </div>
+                    </div>
+                </div>
+
             </div>
-          </div>
-        </div>
-      </div>
-    </section>
+        </section>
 
-    <!-- CONTACT (Liên hệ) -->
-    <section id="contact" class="section contact">
-      <div class="container">
-        <h2 class="reveal">Liên hệ<br>chúng tôi</h2>
-        <div class="contact-info">
-          <div class="contact-item reveal">
-            <i class="fas fa-location-dot"></i>
-            <span>Số 1 Phạm Văn Đồng, Phường Cầu Giấy, TP Hà Nội</span>
-          </div>
-          <div class="contact-item reveal">
-            <i class="fas fa-phone"></i>
-            <span>0396 529 206</span>
-          </div>
-          <div class="contact-item reveal">
-            <i class="fas fa-envelope"></i>
-            <span>ulisconnect.ulis@gmail.com</span>
-          </div>
-        </div>
-      </div>
-    </section>
-  </main>
+        <!-- 3. Phản hồi khách hàng (Testimonials) -->
+        <section id="testimonials">
+            <div class="testi-header">
+                <h2>PHẢN HỒI<br>KHÁCH HÀNG</h2>
+            </div>
+            
+            <div class="testi-scroll-wrapper">
+                <div class="testi-card">
+                    <div class="testi-img" style="background: url('https://images.unsplash.com/photo-1517841905240-472988babdf9?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80') center/cover;"></div>
+                    <div class="testi-content">
+                        <div class="stars">★★★★★</div>
+                        <p>"Cảm ơn ULIS Connect đã giúp chúng mình tìm được nhau. Từ những người xa lạ, giờ đây mình đã có một người bạn đồng hành tuyệt vời để luyện nói tiếng Anh mỗi ngày!"</p>
+                        <h5>Sarah D. - Khoa Sư phạm Anh</h5>
+                    </div>
+                </div>
 
-  <footer class="footer">
-    <div class="container">
-      <p>© 2025 ULIS Connect — kết nối không biên giới</p>
-    </div>
-  </footer>
+                <div class="testi-card">
+                    <div class="testi-img" style="background: url('https://images.unsplash.com/photo-1534528741775-53994a69daeb?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80') center/cover;"></div>
+                    <div class="testi-content">
+                        <div class="stars">★★★★★</div>
+                        <p>"Giao diện dễ thương, thao tác quẹt rất thú vị. Mình đã tìm được một nhóm cùng nhau ôn thi JLPT N2. Cảm giác học tập không còn cô đơn nữa!"</p>
+                        <h5>Emma L. - Khoa Ngôn ngữ Nhật</h5>
+                    </div>
+                </div>
 
-  <!-- GSAP SCROLL & MOTION -->
-  <script>
-    (function() {
-      // Register ScrollTrigger
-      gsap.registerPlugin(ScrollTrigger);
+                <div class="testi-card">
+                    <div class="testi-img" style="background: url('https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80') center/cover;"></div>
+                    <div class="testi-content">
+                        <div class="stars">★★★★★</div>
+                        <p>"Môi trường an toàn, xác thực sinh viên ULIS nên mình rất yên tâm. Đã kết nối được với các bạn quốc tế đến trao đổi học tập tại trường."</p>
+                        <h5>Minh T. - Khoa Kinh tế</h5>
+                    </div>
+                </div>
+            </div>
+        </section>
 
-      // Smooth scroll behaviour using GSAP ScrollTo? Not necessary, but we keep native + smooth via CSS.
-      // For consistency, we animate reveal elements on scroll.
+        <!-- 4. Liên hệ (Contact) -->
+        <section id="contact">
+            <h2 class="section-title">LIÊN HỆ CHÚNG TÔI</h2>
+            <p style="max-width: 600px; margin: 0 auto; font-size: 1.3rem;">Sẵn sàng mở rộng vòng tròn quan hệ và nâng cao kỹ năng ngoại ngữ? Hãy để lại thông tin hoặc liên hệ trực tiếp với chúng tôi.</p>
+            
+            <div class="contact-info">
+                <div class="contact-item">
+                    <span>Address</span>
+                    Số 1 Phạm Văn Đồng, Cầu Giấy, Hà Nội
+                </div>
+                <div class="contact-item">
+                    <span>Number</span>
+                    0396529206
+                </div>
+                <div class="contact-item">
+                    <span>Email</span>
+                    ulisconnect.ulis@gmail.com
+                </div>
+            </div>
 
-      // Reveal animations
-      const reveals = document.querySelectorAll('.reveal');
-      reveals.forEach((el) => {
-        gsap.fromTo(el, 
-          { y: 40, opacity: 0 },
-          {
-            y: 0,
-            opacity: 1,
-            duration: 1,
-            ease: "power3.out",
-            scrollTrigger: {
-              trigger: el,
-              start: "top 85%",
-              toggleActions: "play none none none",
-              once: true,
-            }
-          }
-        );
-      });
+            <!-- Thêm Form Điền Thông Tin -->
+            <div class="contact-form-container">
+                <form onsubmit="event.preventDefault(); alert('Cảm ơn bạn đã gửi thông tin! Chúng tôi sẽ liên hệ lại sớm nhất.');">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="name">Họ và tên</label>
+                            <input type="text" id="name" placeholder="Nhập họ tên của bạn..." required>
+                        </div>
+                        <div class="form-group">
+                            <label for="phone">Số điện thoại</label>
+                            <input type="tel" id="phone" placeholder="Nhập số điện thoại..." required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="email">Email</label>
+                        <input type="email" id="email" placeholder="Nhập địa chỉ email..." required>
+                    </div>
 
-      // Hero animation on load
-      gsap.fromTo(".hero-slogan", 
-        { y: 80, opacity: 0 },
-        { y: 0, opacity: 1, duration: 1.2, ease: "power4.out", delay: 0.2 }
-      );
-      gsap.fromTo(".hero-sub", 
-        { y: 40, opacity: 0 },
-        { y: 0, opacity: 1, duration: 1, ease: "power3.out", delay: 0.5 }
-      );
-      gsap.fromTo(".vector-connection", 
-        { scale: 0.8, opacity: 0, rotation: -10 },
-        { scale: 1, opacity: 0.9, rotation: 0, duration: 1.5, ease: "power3.out", delay: 0.4 }
-      );
-      
-      // Testimonials appear sequentially as user scrolls
-      const testimonialItems = document.querySelectorAll('.testimonial-item');
-      testimonialItems.forEach((item, index) => {
-        ScrollTrigger.create({
-          trigger: item,
-          start: "top 85%",
-          onEnter: () => item.classList.add('visible'),
-          once: true,
-        });
-      });
+                    <div class="form-group">
+                        <label for="message">Chia sẻ / Comment</label>
+                        <textarea id="message" placeholder="Bạn muốn nhắn nhủ gì đến ULIS Connect?" required></textarea>
+                    </div>
 
-      // Optional: subtle parallax on hero bg shapes
-      gsap.to(".hero-bg-shape", {
-        y: 100,
-        scrollTrigger: {
-          trigger: ".hero",
-          start: "top top",
-          end: "bottom top",
-          scrub: 1,
+                    <div style="text-align: center;">
+                        <button type="submit" class="btn-submit">Gửi Tin Nhắn</button>
+                    </div>
+                </form>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        // Initialize Lenis Smooth Scroll
+        const lenis = new Lenis({
+            duration: 1.2,
+            easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+            direction: 'vertical',
+            smooth: true,
+        })
+
+        function raf(time) {
+            lenis.raf(time)
+            requestAnimationFrame(raf)
         }
-      });
-      gsap.to(".hero-bg-shape-2", {
-        y: -80,
-        scrollTrigger: {
-          trigger: ".hero",
-          start: "top top",
-          end: "bottom top",
-          scrub: 1,
-        }
-      });
+        requestAnimationFrame(raf)
 
-      // Header background opacity change on scroll
-      const header = document.querySelector('.header');
-      ScrollTrigger.create({
-        start: 'top -50',
-        end: 99999,
-        toggleClass: { className: 'scrolled', targets: header },
-        onUpdate: (self) => {
-          if (self.direction === 1 && self.scroll() > 50) {
-            header.style.background = 'rgba(255, 239, 196, 0.9)';
-            header.style.boxShadow = '0 4px 20px rgba(8, 98, 136, 0.1)';
-          } else if (self.scroll() <= 50) {
-            header.style.background = 'rgba(255, 239, 196, 0.65)';
-            header.style.boxShadow = 'none';
-          }
-        }
-      });
-
-      // Smooth scroll for anchor links (native + easing is fine)
-      document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-        anchor.addEventListener('click', function(e) {
-          e.preventDefault();
-          const targetId = this.getAttribute('href');
-          const target = document.querySelector(targetId);
-          if (target) {
-            window.scrollTo({
-              top: target.offsetTop - 80,
-              behavior: 'smooth'
+        // Custom Cursor Logic
+        const cursor = document.querySelector('.cursor');
+        document.addEventListener('mousemove', (e) => {
+            gsap.to(cursor, {
+                x: e.clientX,
+                y: e.clientY,
+                duration: 0.1
             });
-          }
         });
-      });
 
-    })();
-  </script>
-  <!-- Fine-tuning: ensure testimonial triggers work after load -->
-  <script>
-    window.addEventListener('load', () => {
-      // Manually trigger any ScrollTrigger refresh to avoid layout shift
-      ScrollTrigger.refresh();
-    });
-  </script>
+        // Cursor Hover effects (Thêm input, textarea, button vào danh sách)
+        const links = document.querySelectorAll('a, .sticker-card, .swipe-card, .contact-item, button, input, textarea');
+        links.forEach(link => {
+            link.addEventListener('mouseenter', () => cursor.classList.add('grow'));
+            link.addEventListener('mouseleave', () => cursor.classList.remove('grow'));
+        });
+
+        // --- XỬ LÝ CLICK ĐỔI THẺ SWIPE CARDS ---
+        function swapCard(clickedCard) {
+            const cards = Array.from(document.querySelectorAll('.swipe-card'));
+            const clickedIndex = cards.indexOf(clickedCard);
+
+            // Nếu thẻ được bấm đã ở giữa thì không làm gì cả
+            if (clickedCard.classList.contains('is-center')) return;
+
+            // Xóa class cũ
+            cards.forEach(card => card.classList.remove('is-left', 'is-center', 'is-right'));
+
+            // Gán lại class mới dựa trên vị trí
+            cards.forEach((card, index) => {
+                if (index === clickedIndex) {
+                    card.classList.add('is-center');
+                } else if (index === (clickedIndex + 2) % 3) { // Thẻ bên trái
+                    card.classList.add('is-left');
+                } else { // Thẻ bên phải
+                    card.classList.add('is-right');
+                }
+            });
+        }
+
+        // GSAP Animations
+        gsap.registerPlugin(ScrollTrigger);
+
+        // Hero Text Reveal
+        const heroTl = gsap.timeline();
+        heroTl.from("#word1", { y: 150, opacity: 0, duration: 1, ease: "power4.out" })
+              .from("#word2", { y: 150, opacity: 0, duration: 1, ease: "power4.out" }, "-=0.8")
+              .from("#word3", { y: 150, opacity: 0, duration: 1, ease: "power4.out" }, "-=0.8")
+              .from(".hero-subtext", { y: 30, opacity: 0, duration: 1, ease: "power3.out" }, "-=0.5")
+              .from(".blob", { scale: 0, opacity: 0, duration: 1.5, stagger: 0.2, ease: "elastic.out(1, 0.5)" }, "-=1.5");
+
+        // Parallax on background blobs
+        gsap.to(".blob-1", {
+            y: 200,
+            scrollTrigger: {
+                trigger: "#hero",
+                start: "top top",
+                end: "bottom top",
+                scrub: true
+            }
+        });
+        gsap.to(".blob-2", {
+            y: -150,
+            scrollTrigger: {
+                trigger: "#hero",
+                start: "top top",
+                end: "bottom top",
+                scrub: true
+            }
+        });
+
+        // Sticker Cards Pop-in Animation
+        gsap.utils.toArray('.sticker-card').forEach(card => {
+            gsap.from(card, {
+                y: 100,
+                opacity: 0,
+                duration: 1,
+                scrollTrigger: {
+                    trigger: card,
+                    start: "top 85%",
+                    toggleActions: "play none none reverse"
+                }
+            });
+        });
+
+        // Overview Grid Reveal
+        gsap.utils.toArray('.overview-item').forEach((item, index) => {
+            gsap.to(item, {
+                opacity: 1,
+                y: 0,
+                duration: 0.8,
+                delay: index * 0.1,
+                scrollTrigger: {
+                    trigger: item,
+                    start: "top 85%",
+                    toggleActions: "play none none reverse"
+                }
+            });
+        });
+
+        // Testimonials Horizontal Scroll
+        const testiWrapper = document.querySelector('.testi-scroll-wrapper');
+        
+        gsap.to(testiWrapper, {
+            x: () => -(testiWrapper.scrollWidth - window.innerWidth + 100),
+            ease: "none",
+            scrollTrigger: {
+                trigger: "#testimonials",
+                start: "top top",
+                end: () => "+=" + (testiWrapper.scrollWidth - window.innerWidth),
+                pin: true,
+                scrub: 1,
+                invalidateOnRefresh: true
+            }
+        });
+
+        // Contact Section Fade Up
+        gsap.from(".contact-item, .contact-form-container", {
+            y: 50,
+            opacity: 0,
+            duration: 0.8,
+            stagger: 0.15,
+            scrollTrigger: {
+                trigger: "#contact",
+                start: "top 75%",
+            }
+        });
+    </script>
 </body>
 </html>
